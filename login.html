@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abarrotes Don Pepe — Acceso</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0d0a; --surface: #1a1612; --card: #221e18;
+    --border: #332d24; --accent: #f5a623; --green: #4caf7d;
+    --red: #e05c5c; --text: #f0e6d3; --muted: #7a6a56;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+    --display: 'Bebas Neue', cursive;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Fondo con patrón de cuadrícula */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(245,166,35,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245,166,35,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  /* Orbe de luz de fondo */
+  body::after {
+    content: '';
+    position: fixed;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(245,166,35,0.06) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .login-wrap {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 420px;
+    padding: 20px;
+    animation: fadeIn 0.5s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Encabezado */
+  .brand {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .brand-icon {
+    width: 72px; height: 72px;
+    background: linear-gradient(135deg, var(--accent), #e07b10);
+    border-radius: 18px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 32px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 32px rgba(245,166,35,0.25);
+  }
+  .brand-name {
+    font-family: var(--display);
+    font-size: 36px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-family: var(--mono);
+  }
+
+  /* Tarjeta */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+  }
+
+  .card-title {
+    font-family: var(--display);
+    font-size: 22px;
+    letter-spacing: 1px;
+    margin-bottom: 24px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-title::before {
+    content: '';
+    display: block;
+    width: 4px; height: 22px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  .form-group { margin-bottom: 18px; }
+  .form-label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .input-wrap { position: relative; }
+  .input-icon {
+    position: absolute; left: 14px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 16px; opacity: 0.5;
+  }
+  .form-input {
+    width: 100%;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    padding: 12px 14px 12px 42px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .form-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(245,166,35,0.1);
+  }
+  .form-input::placeholder { color: var(--muted); }
+
+  /* Toggle password */
+  .toggle-pass {
+    position: absolute; right: 14px; top: 50%;
+    transform: translateY(-50%);
+    background: none; border: none;
+    color: var(--muted); cursor: pointer;
+    font-size: 16px; transition: color 0.15s;
+  }
+  .toggle-pass:hover { color: var(--text); }
+
+  /* Error */
+  .error-msg {
+    background: rgba(224,92,92,0.1);
+    border: 1px solid rgba(224,92,92,0.3);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--red);
+    margin-bottom: 18px;
+    display: none;
+    align-items: center;
+    gap: 8px;
+  }
+  .error-msg.show { display: flex; }
+
+  .btn-login {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent), #e07b10);
+    color: #1a0f00;
+    border: none;
+    border-radius: 8px;
+    font-family: var(--display);
+    font-size: 20px;
+    letter-spacing: 2px;
+    padding: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 16px rgba(245,166,35,0.2);
+    margin-top: 4px;
+  }
+  .btn-login:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(245,166,35,0.3);
+  }
+  .btn-login:active { transform: translateY(0); }
+  .btn-login:disabled {
+    background: var(--border); color: var(--muted);
+    cursor: not-allowed; transform: none; box-shadow: none;
+  }
+
+  /* Usuarios de prueba */
+  .hint {
+    margin-top: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .hint-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .hint-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.1s;
+    border-radius: 4px;
+    padding: 6px 8px;
+  }
+  .hint-row:last-child { border-bottom: none; }
+  .hint-row:hover { background: var(--card); }
+  .hint-user { font-family: var(--mono); font-size: 13px; }
+  .hint-pass { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .hint-rol {
+    font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 3px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .hint-rol.admin { background: #2a1f0a; color: var(--accent); }
+  .hint-rol.cajero { background: #1a2a1a; color: var(--green); }
+
+  .spinner {
+    display: inline-block; width: 18px; height: 18px;
+    border: 2px solid rgba(26,15,0,0.3);
+    border-top-color: #1a0f00;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle; margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .footer-txt {
+    text-align: center;
+    margin-top: 24px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<div class="login-wrap">
+  <div class="brand">
+    <div class="brand-icon">🏪</div>
+    <div class="brand-name">Don Pepe</div>
+    <div class="brand-sub">Sistema de punto de venta</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Iniciar sesión</div>
+
+    <div class="error-msg" id="errorMsg">
+      <span>⚠</span><span id="errorTxt">Error</span>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Usuario</label>
+      <div class="input-wrap">
+        <span class="input-icon">👤</span>
+        <input class="form-input" id="inputUsuario" type="text" placeholder="Escribe tu usuario" autocomplete="username" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Contraseña</label>
+      <div class="input-wrap">
+        <span class="input-icon">🔒</span>
+        <input class="form-input" id="inputPassword" type="password" placeholder="Escribe tu contraseña" autocomplete="current-password" />
+        <button class="toggle-pass" onclick="togglePass()" id="toggleBtn">👁</button>
+      </div>
+    </div>
+
+    <button class="btn-login" id="btnLogin" onclick="login()">ENTRAR</button>
+
+    <div class="hint">
+      <div class="hint-title">👆 Haz clic para autocompletar</div>
+      <div class="hint-row" onclick="autoFill('admin','admin123')">
+        <span class="hint-user">admin</span>
+        <span class="hint-pass">admin123</span>
+        <span class="hint-rol admin">Admin</span>
+      </div>
+      <div class="hint-row" onclick="autoFill('cajero','cajero123')">
+        <span class="hint-user">cajero</span>
+        <span class="hint-pass">cajero123</span>
+        <span class="hint-rol cajero">Cajero</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-txt">v2.0 &nbsp;·&nbsp; Abarrotes Don Pepe &nbsp;·&nbsp; 2025</div>
+</div>
+
+<script>
+const API = 'http://localhost/abarrotes/api';
+
+// Si ya hay sesión válida, redirigir directo
+(async () => {
+  const token = localStorage.getItem('pos_token');
+  if (token) {
+    try {
+      const r = await fetch(`${API}/auth.php?action=verificar`, {
+        headers: { 'X-Session-Token': token }
+      });
+      const d = await r.json();
+      if (d.ok) {
+        window.location.href = 'index.html';
+      }
+    } catch(e) {}
+  }
+})();
+
+function autoFill(u, p) {
+  document.getElementById('inputUsuario').value  = u;
+  document.getElementById('inputPassword').value = p;
+  document.getElementById('inputUsuario').focus();
+}
+
+function togglePass() {
+  const inp = document.getElementById('inputPassword');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+document.getElementById('inputPassword').addEventListener('keydown', e => {
+  if (e.key === 'Enter') login();
+});
+document.getElementById('inputUsuario').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('inputPassword').focus();
+});
+
+async function login() {
+  const usuario  = document.getElementById('inputUsuario').value.trim();
+  const password = document.getElementById('inputPassword').value;
+  const btn      = document.getElementById('btnLogin');
+  const errEl    = document.getElementById('errorMsg');
+
+  errEl.classList.remove('show');
+
+  if (!usuario || !password) {
+    mostrarError('Ingresa tu usuario y contraseña');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>VERIFICANDO...';
+
+  try {
+    const r = await fetch(`${API}/auth.php?action=login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ usuario, password })
+    });
+    const d = await r.json();
+
+    if (!d.ok) {
+      mostrarError(d.error || 'Credenciales incorrectas');
+      btn.disabled = false;
+      btn.textContent = 'ENTRAR';
+      return;
+    }
+
+    // Guardar sesión
+    localStorage.setItem('pos_token',  d.token);
+    localStorage.setItem('pos_nombre', d.nombre);
+    localStorage.setItem('pos_rol',    d.rol);
+    localStorage.setItem('pos_id',     d.id);
+
+    btn.innerHTML = '✓ BIENVENIDO';
+    setTimeout(() => { window.location.href = 'index.html'; }, 600);
+
+  } catch(e) {
+    mostrarError('Error de conexión — ¿Está XAMPP corriendo?');
+    btn.disabled = false;
+    btn.textContent = 'ENTRAR';
+  }
+}
+
+function mostrarError(msg) {
+  document.getElementById('errorTxt').textContent = msg;
+  document.getElementById('errorMsg').classList.add('show');
+}
+</script>
+</body>
+</html>
