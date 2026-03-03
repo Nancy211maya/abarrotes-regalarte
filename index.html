@@ -205,7 +205,34 @@
   .status-dot.off{background:var(--red);animation:none;}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
   ::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
-  /* REPORTES */
+  /* CONFIG */
+  #vista-config{display:none;flex:1;flex-direction:column;overflow:hidden;}
+  .cfg-body{flex:1;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:20px;}
+  .cfg-section{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px;}
+  .cfg-section-title{font-family:var(--display);font-size:18px;letter-spacing:1px;color:var(--accent);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+  .cfg-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:end;}
+  .cfg-row.triple{grid-template-columns:1fr 1fr 1fr;}
+  .cfg-check{display:flex;align-items:center;gap:8px;padding:10px 0;}
+  .cfg-check input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:var(--accent);}
+  .cfg-check label{font-size:13px;cursor:pointer;}
+  .cfg-hint{font-size:11px;color:var(--muted);font-family:var(--mono);margin-top:6px;line-height:1.6;}
+  .btn-cfg{background:var(--accent);color:#1a1612;border:none;border-radius:6px;font-weight:700;font-size:13px;padding:10px 18px;cursor:pointer;text-transform:uppercase;letter-spacing:1px;transition:all .15s;}
+  .btn-cfg:hover{background:#f5b840;}
+  .btn-cfg.secondary{background:none;border:2px solid var(--border);color:var(--muted);}
+  .btn-cfg.secondary:hover{border-color:var(--accent);color:var(--accent);}
+  .btn-cfg.danger{background:none;border:2px solid var(--border);color:var(--red);}
+  .btn-cfg.danger:hover{border-color:var(--red);background:#2e1a1a;}
+  .log-table{width:100%;border-collapse:collapse;font-size:12px;}
+  .log-table th{font-family:var(--mono);font-size:10px;color:var(--muted);padding:8px 12px;text-align:left;letter-spacing:1px;text-transform:uppercase;background:var(--surface);}
+  .log-table td{padding:8px 12px;border-bottom:1px solid var(--border);}
+  .log-ok{color:var(--green);font-weight:700;font-family:var(--mono);font-size:10px;}
+  .log-err{color:var(--red);font-weight:700;font-family:var(--mono);font-size:10px;}
+  /* Badge mayoreo en caja */
+  .mayoreo-badge{background:#1a2d1a;color:var(--green);font-size:10px;font-weight:700;padding:2px 7px;border-radius:3px;text-transform:uppercase;letter-spacing:.5px;margin-left:6px;}
+  /* Precio mayoreo en inventario */
+  .precio-wrap{display:flex;flex-direction:column;gap:2px;}
+  .precio-menudeo{font-family:var(--mono);font-size:12px;}
+  .precio-mayoreo-tag{font-size:10px;color:var(--green);font-family:var(--mono);}
   #vista-reportes{display:none;flex:1;flex-direction:column;overflow:hidden;}
   .rep-toolbar{background:var(--card);border-bottom:1px solid var(--border);padding:11px 17px;display:flex;gap:10px;align-items:center;flex-shrink:0;}
   .rep-title{font-family:var(--display);font-size:19px;color:var(--accent);letter-spacing:1px;flex:1;}
@@ -277,6 +304,7 @@
     <button class="nav-tab" onclick="setVista('inventario')">📦 Inventario</button>
     <button class="nav-tab" onclick="setVista('historial')">📋 Historial</button>
     <button class="nav-tab" onclick="setVista('reportes')">📈 Reportes</button>
+    <button class="nav-tab" id="tabConfig" style="display:none" onclick="setVista('config')">⚙ Config</button>
     <button class="nav-tab" id="tabUsuarios" style="display:none" onclick="setVista('usuarios')">👥 Usuarios</button>
   </div>
   <div class="header-right">
@@ -385,7 +413,17 @@
   <div id="vista-reportes">
     <div class="rep-toolbar">
       <span class="rep-title">📈 Reportes y Análisis</span>
-      <button class="btn-refresh" onclick="cargarReportes()">↻ Actualizar</button>
+      <div style="display:flex;gap:8px;margin-left:auto;align-items:center;">
+        <div style="display:flex;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:5px 8px;align-items:center;">
+          <span style="font-size:11px;color:var(--muted);font-family:var(--mono);">EXPORTAR</span>
+          <input type="date" id="expDesde" style="background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:11px;padding:3px 6px;font-family:var(--mono);" />
+          <span style="color:var(--muted);font-size:11px;">→</span>
+          <input type="date" id="expHasta" style="background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:11px;padding:3px 6px;font-family:var(--mono);" />
+          <button onclick="exportar('inventario')" style="background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:4px 9px;font-size:11px;cursor:pointer;font-weight:600;" title="Exportar inventario">📦 Inventario</button>
+          <button onclick="exportar('ventas')" style="background:var(--accent);border:none;color:#1a1612;border-radius:4px;padding:4px 9px;font-size:11px;cursor:pointer;font-weight:700;" title="Exportar ventas del período">📊 Ventas</button>
+        </div>
+        <button class="btn-refresh" onclick="cargarReportes()">↻</button>
+      </div>
     </div>
     <div class="rep-body">
       <div class="kpi-grid">
@@ -435,6 +473,87 @@
     </div>
   </div>
 
+  <!-- CONFIGURACIÓN (solo admin) -->
+  <div id="vista-config">
+    <div class="rep-toolbar">
+      <span class="rep-title">⚙ Configuración del Sistema</span>
+    </div>
+    <div class="cfg-body">
+
+      <!-- Alertas por Email -->
+      <div class="cfg-section">
+        <div class="cfg-section-title">📧 Alertas por Correo Electrónico</div>
+        <div class="cfg-row">
+          <div class="form-group">
+            <label class="form-label">Correo electrónico destino</label>
+            <input class="form-input" id="cfgEmail" type="email" placeholder="donpepe@gmail.com"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Estado</label>
+            <select class="form-select" id="cfgEmailActivo">
+              <option value="1">✅ Activo</option>
+              <option value="0">⏸ Pausado</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <div class="cfg-check"><input type="checkbox" id="cfgEmailStock" checked><label for="cfgEmailStock">Alertas de stock bajo / agotado</label></div>
+          <div class="cfg-check"><input type="checkbox" id="cfgEmailVentas"><label for="cfgEmailVentas">Resumen diario de ventas (próximamente)</label></div>
+        </div>
+        <div class="cfg-hint">
+          💡 El correo se envía usando PHP mail() de XAMPP.<br>
+          Para Gmail necesitas configurar un servidor SMTP externo (ej: PHPMailer + Gmail App Password).
+        </div>
+        <div style="display:flex;gap:10px;margin-top:16px;">
+          <button class="btn-cfg" onclick="guardarConfigEmail()">💾 Guardar</button>
+          <button class="btn-cfg secondary" onclick="enviarPruebaEmail()">📤 Enviar correo de prueba</button>
+          <button class="btn-cfg secondary" onclick="verificarAlertas()">🔍 Revisar stock ahora</button>
+        </div>
+      </div>
+
+      <!-- Alertas por WhatsApp -->
+      <div class="cfg-section">
+        <div class="cfg-section-title">📱 Alertas por WhatsApp <span style="font-size:12px;color:var(--muted);font-family:var(--mono);font-weight:400">(via CallMeBot — gratis)</span></div>
+        <div class="cfg-row">
+          <div class="form-group">
+            <label class="form-label">Número WhatsApp (con código de país)</label>
+            <input class="form-input" id="cfgWANumero" placeholder="Ej: 527221234567"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">API Key de CallMeBot</label>
+            <input class="form-input" id="cfgWAKey" placeholder="Tu API key"/>
+          </div>
+        </div>
+        <div style="margin-top:10px">
+          <div class="cfg-check"><input type="checkbox" id="cfgWAActivo"><label for="cfgWAActivo">Activar alertas por WhatsApp</label></div>
+        </div>
+        <div class="cfg-hint" style="background:var(--surface);border-radius:6px;padding:12px;margin-top:10px;">
+          <strong style="color:var(--text)">🚀 Activar en 3 pasos (totalmente gratis):</strong><br>
+          1. Agrega el número <strong style="color:var(--accent)">+34 644 59 78 74</strong> a tus contactos de WhatsApp como "CallMeBot"<br>
+          2. Envíale el mensaje exacto: <span style="color:var(--accent);font-family:var(--mono)">I allow callmebot to send me messages</span><br>
+          3. Recibirás tu API key en minutos — pégala arriba
+        </div>
+        <div style="display:flex;gap:10px;margin-top:16px;">
+          <button class="btn-cfg" onclick="guardarConfigWA()">💾 Guardar</button>
+          <button class="btn-cfg secondary" onclick="enviarPruebaWA()">📤 Enviar WA de prueba</button>
+        </div>
+      </div>
+
+      <!-- Log de alertas enviadas -->
+      <div class="cfg-section">
+        <div class="cfg-section-title">📋 Historial de alertas enviadas</div>
+        <div style="overflow-x:auto">
+          <table class="log-table">
+            <thead><tr><th>Fecha</th><th>Tipo</th><th>Enviado a</th><th>Detalle</th><th>Estado</th></tr></thead>
+            <tbody id="alertasLog"><tr><td colspan="5" style="text-align:center;padding:20px;color:var(--muted)">Cargando...</td></tr></tbody>
+          </table>
+        </div>
+        <button class="btn-cfg secondary" onclick="cargarLog()" style="margin-top:12px;">↻ Actualizar</button>
+      </div>
+
+    </div>
+  </div>
+
 </div>
 
 <div class="status-bar">
@@ -444,7 +563,7 @@
 
 <!-- MODAL PRODUCTO -->
 <div class="modal-overlay" id="modalProd">
-  <div class="modal">
+  <div class="modal" style="width:520px">
     <div class="modal-title" id="modalProdTitle">Nuevo Producto</div>
     <div class="form-grid">
       <div class="form-group full"><label class="form-label">Nombre</label><input class="form-input" id="fNombre" placeholder="Ej: Coca-Cola 600ml"/></div>
@@ -456,9 +575,23 @@
           <option value="limpieza">Limpieza</option><option value="pan">Pan y dulces</option>
         </select>
       </div>
-      <div class="form-group"><label class="form-label">Precio ($)</label><input class="form-input" id="fPrecio" type="number" step="0.01" placeholder="0.00"/></div>
+      <!-- Precios -->
+      <div class="form-group">
+        <label class="form-label">💲 Precio menudeo</label>
+        <input class="form-input" id="fPrecio" type="number" step="0.01" placeholder="0.00"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">📦 Precio mayoreo <span style="color:var(--muted);font-weight:400">(opcional)</span></label>
+        <input class="form-input" id="fPrecioMayoreo" type="number" step="0.01" placeholder="Dejar vacío si no aplica"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Cantidad mínima p/mayoreo</label>
+        <input class="form-input" id="fQtyMayoreo" type="number" placeholder="Ej: 6" value="6"/>
+        <span class="form-hint">A partir de cuántas piezas aplica el precio mayoreo</span>
+      </div>
       <div class="form-group"><label class="form-label">Stock actual</label><input class="form-input" id="fStock" type="number" placeholder="0"/></div>
-      <div class="form-group"><label class="form-label">Stock mínimo</label><input class="form-input" id="fMin" type="number" placeholder="5"/></div>
+      <div class="form-group"><label class="form-label">Stock mínimo (alerta)</label><input class="form-input" id="fMin" type="number" placeholder="5"/></div>
+      <div class="form-group full"><label class="form-label">Notas internas <span style="color:var(--muted);font-weight:400">(opcional)</span></label><input class="form-input" id="fNotas" placeholder="Ej: Proveedor: García, No refrigerar..."/></div>
     </div>
     <div class="modal-actions">
       <button class="btn-close-modal" onclick="cerrarModal('modalProd')">✕</button>
@@ -598,8 +731,11 @@ function aplicarRol(){
   const av=document.getElementById('userAvatar');
   av.textContent=sesion.nombre.charAt(0).toUpperCase();
   av.className='user-avatar '+sesion.rol;
-  if(sesion.rol==='admin'){ document.getElementById('tabUsuarios').style.display=''; }
-  if(sesion.rol==='cajero'){ document.getElementById('btnNuevoProd').style.display='none'; }
+  if(sesion.rol==='admin'){
+    document.getElementById('tabUsuarios').style.display='';
+    document.getElementById('tabConfig').style.display='';
+  }
+  if(sesion.rol==='cajero'){ document.getElementById('btnNuevoProd').style.display='none'; document.getElementById('btnImportar').style.display='none'; document.getElementById('btnPlantilla').style.display='none'; }
   verificarConexion(); renderCarrito();
   setTimeout(()=>document.getElementById('scanInput').focus(),100);
 }
@@ -622,7 +758,7 @@ async function verificarConexion(){
 }
 
 // ── NAVEGACIÓN ──
-const VISTAS=['caja','inventario','historial','usuarios','reportes'];
+const VISTAS=['caja','inventario','historial','usuarios','reportes','config'];
 function setVista(v){
   VISTAS.forEach(n=>{ document.getElementById(`vista-${n}`).style.display=v===n?'flex':'none'; });
   document.querySelectorAll('.nav-tab').forEach(t=>t.classList.toggle('active',t.getAttribute('onclick')===`setVista('${v}')`));
@@ -630,6 +766,7 @@ function setVista(v){
   if(v==='historial')cargarHistorial();
   if(v==='usuarios')cargarUsuarios();
   if(v==='reportes')cargarReportes();
+  if(v==='config'){ cargarConfigAlertas(); cargarLog(); }
   if(v==='caja')setTimeout(()=>document.getElementById('scanInput').focus(),50);
 }
 
@@ -642,20 +779,38 @@ async function procesarCodigo(){
   const fl=document.getElementById('productFlash');
   fl.className='product-flash'; fl.innerHTML='<span class="loading"></span><span class="pf-msg">Buscando...</span>';
   try{
-    const r=await fetch(`${API}/productos.php?codigo=${encodeURIComponent(code)}`,{headers:hdrs()});
+    // Pasar la cantidad actual en carrito para que el API calcule si aplica mayoreo
+    const ex=carrito.find(i=>i.codigo===code);
+    const qtyActual=(ex?ex.qty:0)+1;
+    const r=await fetch(`${API}/productos.php?codigo=${encodeURIComponent(code)}&qty=${qtyActual}`,{headers:hdrs()});
     const d=await r.json();
     if(!d.ok||!d.producto){
       fl.className='product-flash miss'; fl.innerHTML=`<span class="pf-msg">⚠️ Código <b>${code}</b> no encontrado</span>`; toast('No encontrado','err');
     } else {
       const p=d.producto;
-      if(p.stock<=0){ fl.className='product-flash miss'; fl.innerHTML=`<span><div class="pf-code">${p.codigo}</div><div class="pf-name">${p.nombre}</div></span><span class="pf-stock out">SIN STOCK</span>`; toast('Sin existencias: '+p.nombre,'warn'); }
-      else {
-        const ex=carrito.find(i=>i.id==p.id);
-        if(ex){ if(ex.qty>=p.stock)toast('Límite de stock','warn'); else ex.qty++; }
-        else carrito.push({id:p.id,nombre:p.nombre,precio:parseFloat(p.precio),qty:1,stockMax:parseInt(p.stock)});
+      if(p.stock<=0){
+        fl.className='product-flash miss';
+        fl.innerHTML=`<span><div class="pf-code">${p.codigo}</div><div class="pf-name">${p.nombre}</div></span><span class="pf-stock out">SIN STOCK</span>`;
+        toast('Sin existencias: '+p.nombre,'warn');
+      } else {
+        const esMayoreo=p.es_mayoreo&&p.precio_mayoreo;
+        const precioUsar=esMayoreo?parseFloat(p.precio_mayoreo):parseFloat(p.precio);
+        const itemEx=carrito.find(i=>i.id==p.id);
+        if(itemEx){
+          if(itemEx.qty>=p.stock){ toast('Límite de stock','warn'); }
+          else {
+            itemEx.qty++;
+            // Recalcular precio si cambia a mayoreo
+            if(esMayoreo){ itemEx.precio=precioUsar; itemEx.esMayoreo=true; }
+            else { itemEx.precio=parseFloat(p.precio); itemEx.esMayoreo=false; }
+          }
+        } else {
+          carrito.push({id:p.id,codigo:p.codigo,nombre:p.nombre,precio:precioUsar,precioMenudeo:parseFloat(p.precio),precioMayoreo:p.precio_mayoreo?parseFloat(p.precio_mayoreo):null,qtyMayoreo:parseInt(p.qty_mayoreo)||6,qty:1,stockMax:parseInt(p.stock),esMayoreo:esMayoreo});
+        }
         const sc=p.stock<=p.stock_minimo?'low':'ok';
+        const mayBadge=esMayoreo?'<span class="mayoreo-badge">📦 MAYOREO</span>':'';
         fl.className='product-flash hit';
-        fl.innerHTML=`<span style="font-size:17px;color:var(--green)">✓</span><span><div class="pf-code">${p.codigo}</div><div class="pf-name">${p.nombre}</div></span><span class="pf-price">$${parseFloat(p.precio).toFixed(2)}</span><span class="pf-stock ${sc}">Stock: ${p.stock}</span>`;
+        fl.innerHTML=`<span style="font-size:17px;color:var(--green)">✓</span><span><div class="pf-code">${p.codigo}</div><div class="pf-name">${p.nombre}${mayBadge}</div></span><span class="pf-price">$${precioUsar.toFixed(2)}</span><span class="pf-stock ${sc}">Stock: ${p.stock}</span>`;
         renderCarrito();
       }
     }
@@ -666,13 +821,19 @@ async function procesarCodigo(){
 function renderCarrito(){
   const tb=document.getElementById('ticketBody'), em=document.getElementById('emptyTicket');
   em.style.display=carrito.length?'none':'block';
-  tb.innerHTML=carrito.map((item,i)=>`<tr>
-    <td>${item.nombre}</td>
+  tb.innerHTML=carrito.map((item,i)=>{
+    // Recalcular precio en tiempo real si se cambia cantidad
+    if(item.precioMayoreo&&item.qty>=item.qtyMayoreo){item.precio=item.precioMayoreo;item.esMayoreo=true;}
+    else if(item.precioMenudeo){item.precio=item.precioMenudeo;item.esMayoreo=false;}
+    const mayTag=item.esMayoreo?'<span class="mayoreo-badge" style="font-size:9px;padding:1px 5px;">MAY</span>':'';
+    return `<tr>
+    <td>${item.nombre} ${mayTag}</td>
     <td class="td-qty"><button class="qty-btn" onclick="cambiarQty(${i},-1)">−</button><span class="qty-val">${item.qty}</span><button class="qty-btn" onclick="cambiarQty(${i},1)">+</button></td>
     <td class="td-price">$${item.precio.toFixed(2)}</td>
     <td class="td-total">$${(item.precio*item.qty).toFixed(2)}</td>
     <td><button class="btn-del" onclick="eliminarItem(${i})">✕</button></td>
-  </tr>`).join('');
+  </tr>`;
+  }).join('');
   actualizarTotales();
 }
 function cambiarQty(i,d){ carrito[i].qty+=d; if(carrito[i].qty<=0)carrito.splice(i,1); else if(carrito[i].qty>carrito[i].stockMax){carrito[i].qty=carrito[i].stockMax;toast('Límite de stock','warn');} renderCarrito(); }
@@ -807,13 +968,63 @@ function renderInventario(lista){
   document.getElementById('invBody').innerHTML=data.map(p=>{
     const sc=p.stock==0?'out':p.stock<=p.stock_minimo?'low':'ok';
     const acc=esAdmin?`<button class="btn-edit" onclick="editarProd(${p.id})">✎</button><button class="btn-del-prod" onclick="eliminarProd(${p.id},'${p.nombre.replace(/'/g,"\\'")}')">✕</button>`:`<span style="color:var(--muted);font-size:10px">Solo lectura</span>`;
-    return `<tr><td style="font-family:var(--mono);font-size:11px;color:var(--muted)">${p.codigo}</td><td style="font-weight:500">${p.nombre}</td><td><span class="badge-cat ${p.categoria}">${p.categoria}</span></td><td style="font-family:var(--mono)">$${parseFloat(p.precio).toFixed(2)}</td><td><span class="stock-num ${sc}">${p.stock}</span></td><td style="font-family:var(--mono);color:var(--muted)">${p.stock_minimo}</td><td>${acc}</td></tr>`;
+    const precioHtml=p.precio_mayoreo
+      ?`<div class="precio-wrap"><div class="precio-menudeo">$${parseFloat(p.precio).toFixed(2)}</div><div class="precio-mayoreo-tag">📦 May: $${parseFloat(p.precio_mayoreo).toFixed(2)} ×${p.qty_mayoreo}</div></div>`
+      :`<span style="font-family:var(--mono)">$${parseFloat(p.precio).toFixed(2)}</span>`;
+    return `<tr><td style="font-family:var(--mono);font-size:11px;color:var(--muted)">${p.codigo}</td><td style="font-weight:500">${p.nombre}</td><td><span class="badge-cat ${p.categoria}">${p.categoria}</span></td><td>${precioHtml}</td><td><span class="stock-num ${sc}">${p.stock}</span></td><td style="font-family:var(--mono);color:var(--muted)">${p.stock_minimo}</td><td>${acc}</td></tr>`;
   }).join('');
 }
 function filtrarInventario(){ const q=document.getElementById('invSearch').value.toLowerCase(); renderInventario(!q?inventarioLocal:inventarioLocal.filter(p=>p.nombre.toLowerCase().includes(q)||p.codigo.includes(q)||p.categoria.includes(q))); }
-function abrirModalProd(){ if(sesion.rol!=='admin'){toast('Sin permisos','err');return;} editandoProdId=null; document.getElementById('modalProdTitle').textContent='Nuevo Producto'; ['fNombre','fCodigo','fPrecio','fStock','fMin'].forEach(id=>document.getElementById(id).value=''); document.getElementById('fCat').value='abarrotes'; document.getElementById('modalProd').classList.add('open'); setTimeout(()=>document.getElementById('fNombre').focus(),100); }
-function editarProd(id){ if(sesion.rol!=='admin'){toast('Sin permisos','err');return;} const p=inventarioLocal.find(x=>x.id==id); if(!p)return; editandoProdId=id; document.getElementById('modalProdTitle').textContent='Editar Producto'; document.getElementById('fNombre').value=p.nombre; document.getElementById('fCodigo').value=p.codigo; document.getElementById('fCat').value=p.categoria; document.getElementById('fPrecio').value=p.precio; document.getElementById('fStock').value=p.stock; document.getElementById('fMin').value=p.stock_minimo; document.getElementById('modalProd').classList.add('open'); }
-async function guardarProducto(){ const nombre=document.getElementById('fNombre').value.trim(),codigo=document.getElementById('fCodigo').value.trim(),cat=document.getElementById('fCat').value,precio=parseFloat(document.getElementById('fPrecio').value),stock=parseInt(document.getElementById('fStock').value),min=parseInt(document.getElementById('fMin').value)||5; if(!nombre||!codigo||isNaN(precio)||isNaN(stock)){toast('Completa todos los campos','err');return;} const body={nombre,codigo,categoria:cat,precio,stock,stock_minimo:min}; if(editandoProdId)body.id=editandoProdId; try{ const r=await fetch(`${API}/productos.php`,{method:editandoProdId?'PUT':'POST',headers:hdrs(),body:JSON.stringify(body)}); const d=await r.json(); if(!d.ok)throw new Error(d.error); toast(editandoProdId?'Actualizado ✓':'Agregado ✓','ok'); cerrarModal('modalProd'); cargarInventario(); }catch(e){toast('Error: '+e.message,'err');} }
+
+function abrirModalProd(){
+  if(sesion.rol!=='admin'){toast('Sin permisos','err');return;}
+  editandoProdId=null;
+  document.getElementById('modalProdTitle').textContent='Nuevo Producto';
+  ['fNombre','fCodigo','fPrecio','fPrecioMayoreo','fStock','fMin','fNotas'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fQtyMayoreo').value='6';
+  document.getElementById('fCat').value='abarrotes';
+  document.getElementById('modalProd').classList.add('open');
+  setTimeout(()=>document.getElementById('fNombre').focus(),100);
+}
+
+function editarProd(id){
+  if(sesion.rol!=='admin'){toast('Sin permisos','err');return;}
+  const p=inventarioLocal.find(x=>x.id==id); if(!p)return;
+  editandoProdId=id;
+  document.getElementById('modalProdTitle').textContent='Editar Producto';
+  document.getElementById('fNombre').value=p.nombre;
+  document.getElementById('fCodigo').value=p.codigo;
+  document.getElementById('fCat').value=p.categoria;
+  document.getElementById('fPrecio').value=p.precio;
+  document.getElementById('fPrecioMayoreo').value=p.precio_mayoreo||'';
+  document.getElementById('fQtyMayoreo').value=p.qty_mayoreo||6;
+  document.getElementById('fStock').value=p.stock;
+  document.getElementById('fMin').value=p.stock_minimo;
+  document.getElementById('fNotas').value=p.notas||'';
+  document.getElementById('modalProd').classList.add('open');
+}
+
+async function guardarProducto(){
+  const nombre=document.getElementById('fNombre').value.trim();
+  const codigo=document.getElementById('fCodigo').value.trim();
+  const cat=document.getElementById('fCat').value;
+  const precio=parseFloat(document.getElementById('fPrecio').value);
+  const precioMayoreo=document.getElementById('fPrecioMayoreo').value;
+  const qtyMayoreo=parseInt(document.getElementById('fQtyMayoreo').value)||6;
+  const stock=parseInt(document.getElementById('fStock').value);
+  const min=parseInt(document.getElementById('fMin').value)||5;
+  const notas=document.getElementById('fNotas').value.trim();
+  if(!nombre||!codigo||isNaN(precio)||isNaN(stock)){toast('Completa los campos requeridos','err');return;}
+  const body={nombre,codigo,categoria:cat,precio,stock,stock_minimo:min,notas,qty_mayoreo:qtyMayoreo};
+  if(precioMayoreo!=='')body.precio_mayoreo=parseFloat(precioMayoreo);
+  if(editandoProdId)body.id=editandoProdId;
+  try{
+    const r=await fetch(`${API}/productos.php`,{method:editandoProdId?'PUT':'POST',headers:hdrs(),body:JSON.stringify(body)});
+    const d=await r.json(); if(!d.ok)throw new Error(d.error);
+    toast(editandoProdId?'Actualizado ✓':'Agregado ✓','ok');
+    cerrarModal('modalProd'); cargarInventario();
+  }catch(e){toast('Error: '+e.message,'err');}
+}
 async function eliminarProd(id,nombre){ if(!confirm(`¿Eliminar "${nombre}"?`))return; try{ const r=await fetch(`${API}/productos.php`,{method:'DELETE',headers:hdrs(),body:JSON.stringify({id})}); const d=await r.json(); if(!d.ok)throw new Error(d.error); toast('Eliminado','ok'); cargarInventario(); }catch(e){toast('Error: '+e.message,'err');} }
 
 // ════ HISTORIAL ════
@@ -1022,10 +1233,121 @@ async function cargarAlertasStock(){
   }catch(e){}
 }
 
-function cerrarModal(id){ document.getElementById(id).classList.remove('open'); }
+// ════ CONFIGURACIÓN Y ALERTAS ════
+async function cargarConfigAlertas(){
+  try{
+    const r=await fetch(`${API}/alertas.php?accion=config`,{headers:hdrs()});
+    const d=await r.json(); if(!d.ok)return;
+    const email=d.configs.find(c=>c.tipo==='email');
+    const wa=d.configs.find(c=>c.tipo==='whatsapp');
+    if(email){
+      document.getElementById('cfgEmail').value=email.destino||'';
+      document.getElementById('cfgEmailActivo').value=email.activo;
+      document.getElementById('cfgEmailStock').checked=email.alerta_stock=='1';
+      document.getElementById('cfgEmailVentas').checked=email.alerta_ventas=='1';
+    }
+    if(wa){
+      document.getElementById('cfgWANumero').value=wa.destino||'';
+      document.getElementById('cfgWAActivo').checked=wa.activo=='1';
+    }
+  }catch(e){}
+}
+
+async function guardarConfigEmail(){
+  const destino=document.getElementById('cfgEmail').value.trim();
+  if(!destino){toast('Ingresa un correo','err');return;}
+  try{
+    const r=await fetch(`${API}/alertas.php?accion=guardar_config`,{method:'POST',headers:hdrs(),body:JSON.stringify({tipo:'email',destino,activo:parseInt(document.getElementById('cfgEmailActivo').value),alerta_stock:document.getElementById('cfgEmailStock').checked?1:0,alerta_ventas:document.getElementById('cfgEmailVentas').checked?1:0})});
+    const d=await r.json();
+    if(d.ok)toast('Configuración guardada ✓','ok'); else throw new Error(d.error);
+  }catch(e){toast('Error: '+e.message,'err');}
+}
+
+async function guardarConfigWA(){
+  const numero=document.getElementById('cfgWANumero').value.trim();
+  const apiKey=document.getElementById('cfgWAKey').value.trim();
+  if(!numero){toast('Ingresa un número de WhatsApp','err');return;}
+  try{
+    const r=await fetch(`${API}/alertas.php?accion=guardar_config`,{method:'POST',headers:hdrs(),body:JSON.stringify({tipo:'whatsapp',destino:numero,activo:document.getElementById('cfgWAActivo').checked?1:0,alerta_stock:1,alerta_ventas:0,api_key:apiKey})});
+    const d=await r.json();
+    if(d.ok)toast('Config WhatsApp guardada ✓','ok'); else throw new Error(d.error);
+  }catch(e){toast('Error: '+e.message,'err');}
+}
+
+async function enviarPruebaEmail(){
+  toast('Enviando correo de prueba...','warn');
+  try{
+    const r=await fetch(`${API}/alertas.php?accion=test`,{headers:hdrs()});
+    const d=await r.json();
+    if(d.ok&&d.enviado)toast('✓ Correo de prueba enviado — revisa tu bandeja','ok');
+    else toast('No se pudo enviar: '+(d.errores?.[0]||d.mensaje||'error desconocido'),'err');
+  }catch(e){toast('Error: '+e.message,'err');}
+}
+
+async function enviarPruebaWA(){
+  toast('Enviando WhatsApp de prueba...','warn');
+  try{
+    const r=await fetch(`${API}/alertas.php?accion=test`,{headers:hdrs()});
+    const d=await r.json();
+    if(d.ok&&d.enviado)toast('✓ WhatsApp enviado','ok');
+    else toast('Error: '+(d.errores?.[0]||d.mensaje||'Sin config WA activa'),'err');
+  }catch(e){toast('Error: '+e.message,'err');}
+}
+
+async function verificarAlertas(){
+  toast('Revisando stock y enviando alertas...','warn');
+  try{
+    const r=await fetch(`${API}/alertas.php?accion=verificar`,{headers:hdrs()});
+    const d=await r.json();
+    if(!d.ok){toast('Error: '+d.error,'err');return;}
+    if(!d.enviado) toast('Todo OK: '+d.mensaje,'ok');
+    else toast(`✓ Alerta enviada — ${d.num_productos} productos con stock bajo`,'ok');
+    cargarLog();
+  }catch(e){toast('Error: '+e.message,'err');}
+}
+
+async function cargarLog(){
+  try{
+    const r=await fetch(`${API}/alertas.php?accion=log`,{headers:hdrs()});
+    const d=await r.json();
+    const tbody=document.getElementById('alertasLog');
+    if(!d.ok||!d.logs.length){
+      tbody.innerHTML='<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--muted)">Sin alertas enviadas aún</td></tr>';
+      return;
+    }
+    tbody.innerHTML=d.logs.map(l=>`<tr>
+      <td style="color:var(--muted)">${new Date(l.created_at).toLocaleString('es-MX')}</td>
+      <td style="font-family:var(--mono);font-size:11px">${l.tipo}</td>
+      <td>${l.enviado_a}</td>
+      <td style="color:var(--muted);font-size:11px">${l.mensaje}</td>
+      <td><span class="${l.resultado==='ok'?'log-ok':'log-err'}">${l.resultado==='ok'?'✓ OK':'✕ ERROR'}</span></td>
+    </tr>`).join('');
+  }catch(e){}
+}
+ document.getElementById(id).classList.remove('open'); }
 document.querySelectorAll('.modal-overlay').forEach(el=>el.addEventListener('click',e=>{ if(e.target===el)el.classList.remove('open'); }));
 let toastTimer;
 function toast(msg,tipo){ const el=document.getElementById('toast'); el.textContent=msg; el.className='toast '+tipo+' show'; clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),3200); }
+
+// ════ EXPORTAR EXCEL ════
+(function initFechasExport(){
+  const hoy=new Date(), primerDia=new Date(hoy.getFullYear(),hoy.getMonth(),1);
+  const fmt=d=>d.toISOString().split('T')[0];
+  setTimeout(()=>{
+    const d=document.getElementById('expDesde'),h=document.getElementById('expHasta');
+    if(d)d.value=fmt(primerDia); if(h)h.value=fmt(hoy);
+  },300);
+})();
+
+function exportar(tipo){
+  const desde=document.getElementById('expDesde')?.value||new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString().split('T')[0];
+  const hasta=document.getElementById('expHasta')?.value||new Date().toISOString().split('T')[0];
+  if(!sesion?.token){toast('Sesión expirada','err');return;}
+  toast(`Preparando Excel de ${tipo==='inventario'?'inventario':'ventas'}...`,'warn');
+  const url=`${API}/exportar.php?tipo=${tipo}&desde=${desde}&hasta=${hasta}&token=${encodeURIComponent(sesion.token)}&formato=xlsx`;
+  window.open(url,'_blank');
+  setTimeout(()=>toast('✓ Descarga iniciada — revisa tu carpeta de descargas','ok'),1500);
+}
 </script>
 </body>
 </html>

@@ -1,26 +1,39 @@
 # 🛒 Abarrotes Regalarte
 
-Sistema web para control de inventario y ventas de una tienda de abarrotes.
+Sistema web para la gestión de inventario y ventas de una tienda de abarrotes.
 
-## 📌 Funcionalidades
-- Login de usuario
-- Gestión de productos
-- Control de inventario
-- Registro de ventas
-- Generación de reportes
-- Importación de productos desde Excel
+---
 
-## 🛠 Tecnologías utilizadas
+## 📌 Descripción
+
+Abarrotes Regalarte es una aplicación web desarrollada en PHP que permite administrar productos, ventas y reportes de manera sencilla.  
+
+Este proyecto fue desarrollado como práctica académica para fortalecer conocimientos en desarrollo web y bases de datos.
+
+---
+
+## 🚀 Funcionalidades
+
+✔️ Inicio de sesión de usuario  
+✔️ Gestión de productos  
+✔️ Control de inventario  
+✔️ Registro de ventas  
+✔️ Generación de reportes  
+✔️ Importación de productos desde Excel  
+
+---
+
+## 🛠 Tecnologías Utilizadas
+
 - PHP
 - MySQL
-- HTML
-- CSS
+- HTML5
+- CSS3
 - JavaScript
 - XAMPP
 
-## 🗄 Base de datos
-El proyecto utiliza MySQL.
-Importar el archivo SQL en phpMyAdmin.
+---
 
-## 👩‍💻 Desarrollado por
-Nancy Maya Gomez
+## ⚙️ Instalación
+
+1. Clonar el repositorio:
